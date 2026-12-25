@@ -8,7 +8,9 @@
     "build": "docker compose run --remove-orphans site hugo build",
     "sync-images": "./sync-images.sh 20072696",
     "validate:app": "node validate-app-entry.js",
-    "convert:images": "node convert-app-images.js"
+    "convert:images": "node convert-app-images.js",
+    "fetch:pulls": "node fetch-container-downloads.js",
+    "test:release-post": "node --test release-post/*.test.mjs"
   },
   "repository": {
     "type": "git",
@@ -20,15 +22,17 @@
     "url": "https://github.com/navidrome/website/issues"
   },
   "homepage": "https://github.com/navidrome/website#readme",
-  "dependencies": {},
   "devDependencies": {
-    "ajv": "^8.12.0",
-    "ajv-formats": "^2.1.1",
-    "autoprefixer": "^10.4.20",
-    "hugo-extended": "0.152.2",
-    "js-yaml": "^4.1.0",
-    "postcss-cli": "^11.0.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "autoprefixer": "^10.6.1",
+    "hugo-extended": "0.166.0",
+    "js-yaml": "^5.4.2",
+    "postcss-cli": "^12.0.0",
     "rtlcss": "^4.3.0",
-    "sharp": "^0.33.5"
-  }
+    "sharp": "^0.35.5"
+  },
+  "workspaces": [
+    "packages/hugoautogen"
+  ]
 }

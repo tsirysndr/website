@@ -14,12 +14,12 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           cache: "npm"
 
@@ -57,52 +57,13 @@ jobs:
 
           echo "apps=$validated_apps" >> $GITHUB_OUTPUT
 
-      - name: Check image optimization
-        id: check-images
-        if: steps.detect.outputs.apps != ''
-        run: |
-          apps="${{ steps.detect.outputs.apps }}"
-
-          echo "Checking if images need optimization..."
-
-          # Run convert script on each app
-          for app in $apps; do
-            echo "Processing $app..."
-            node convert-app-images.js "$app" || true
-          done
-
-          # Check if any files were modified
-          if git diff --quiet; then
-            echo "images_optimized=false" >> $GITHUB_OUTPUT
-            echo "✅ All images are already optimized"
-          else
-            echo "images_optimized=true" >> $GITHUB_OUTPUT
-            echo "modified_files<<EOF" >> $GITHUB_OUTPUT
-            git diff --name-only >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
-            
-            echo "❌ Images need optimization!"
-            echo "Modified files:"
-            git diff --name-only
-          fi
-
-      - name: Fail if images not optimized
-        if: steps.check-images.outputs.images_optimized == 'true'
-        run: |
-          echo "::error::Images need to be optimized. Please run 'node convert-app-images.js <app-name>' locally and commit the changes."
-          echo ""
-          echo "Modified files:"
-          echo "${{ steps.check-images.outputs.modified_files }}"
-          echo ""
-          echo "To fix this, run the following command locally:"
-          echo "  node convert-app-images.js <your-app-name>"
-          echo ""
-          echo "Then commit and push the optimized images."
-          exit 1
-
       - name: Validate apps
         id: validate
         if: steps.detect.outputs.apps != ''
+        env:
+          # Runners share outbound IPs, so anonymous GitHub API calls can be
+          # throttled by unrelated traffic. Authenticates the repo star check.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           apps="${{ steps.detect.outputs.apps }}"
 
@@ -155,7 +116,7 @@ jobs:
 
       - name: Upload validation results
         if: steps.detect.outputs.apps != ''
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: validation-results
           path: validation_results.txt

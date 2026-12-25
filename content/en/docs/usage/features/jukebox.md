@@ -132,7 +132,7 @@ Jukebox.Default = "dac"
 
 ### The `MPVCmdTemplate` / Snapcast integration
 
-There might be cases, where you want to control the call of the `mpv` binary. Noteable mentions would be the integration with Snapcast
+There might be cases, where you want to control the call of the `mpv` binary. Notable mentions would be the integration with Snapcast
 for multi room audio. You can use the `MPVCmdTemplate` for this.
 
 The default value is `mpv --audio-device=%d --no-audio-display --pause %f --input-ipc-server=%s`.
@@ -161,7 +161,7 @@ Jukebox mode is currently not supported through the Navidrome Web UI.
 
 ## Troubleshooting
 
-If Jukebox mode is enabled one should see the message "**Starting playback server**" in the log. The number of detected audio devices and the device chosen will be given in the log as well:
+If Jukebox mode is enabled one should see the message "**Starting Jukebox service**" in the log. The number of detected audio devices and the device chosen will be given in the log as well:
 
 ```log
 INFO[0000] Starting playback server

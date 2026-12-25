@@ -11,8 +11,13 @@ Want to list your app in the [Compatible Client Apps](/apps/) catalog? This guid
 ## Prerequisites
 
 - Your app must support the [OpenSubsonic](https://opensubsonic.netlify.app/), [Subsonic](https://subsonic.org/pages/api.jsp), or Navidrome API
-- You'll need a GitHub account to submit a pull request
+- Your app must meet one of these availability requirements (**apps that do not meet either will not be accepted**):
+  - Open source: the repository must have at least **15 stars** (GitHub, GitLab, Codeberg, or any Gitea/Forgejo host)
+  - Closed source: the app must be publicly available on the Apple App Store, Google Play, the Microsoft Store or the Roku Channel Store for at least **2 months**, and have at least **10 ratings** there (ratings, not written reviews). The Microsoft Store and the Roku Channel Store need only the 2 months, because Windows and Roku users rarely rate apps. Apple counts ratings for each country on its own. The check uses the country in your App Store link, or the US when the link has no country
+- Your app must not be part of another ecosystem that includes its own music server. The catalog lists apps for people who run Navidrome
+- Your entry (description, keywords, links and screenshots) must not mention or link to piracy, or to tools that get music illegally. Our apologies to the authors of these tools/projects, but Navidrome respects artists and encourages users to support the musicians they love
 - Images must be in WebP format, max 1200px (PNG/JPEG needs to be [converted](https://www.navidrome.org/docs/developers/adding-apps/#processing-images))
+- You'll need a GitHub account to submit a pull request
 
 ## Quick Start
 
@@ -57,17 +62,30 @@ Use the template at [`assets/apps/_template/index.yaml`](https://github.com/navi
 | `api`                   | Supported API: `OpenSubsonic`, `Subsonic`, or `Navidrome` |
 | `description`           | Brief description (1-2 sentences)                         |
 | `screenshots.thumbnail` | Filename of thumbnail image (must NOT be a logo)          |
+| `pricing`               | Pricing model: `free`, `freemium`, `trial`, or `paid` (see below) |
 
 ### Optional Fields
 
-| Field                 | Description                                                 |
-|-----------------------|-------------------------------------------------------------|
-| `repoUrl`             | Repository URL (GitHub, GitLab) - used for release date tracking |
-| `isOpenSource`        | Whether the source code is publicly available (see below)   |
-| `isFree`              | Whether the app is free (no purchase required) - boolean    |
-| `keywords`            | Additional search terms (max 6) - not displayed on app card |
-| `screenshots.gallery` | Array of additional screenshot filenames                    |
-| `platforms.*.store`   | Platform-specific store URLs                                |
+| Field                 | Description                                                       |
+|-----------------------|-------------------------------------------------------------------|
+| `repoUrl`             | Repository URL (GitHub, GitLab) - used for release date tracking  |
+| `isOpenSource`        | Whether the source code is publicly available (see below)         |
+| `keywords`            | Additional search terms (max 6) - not displayed on app card       |
+| `screenshots.gallery` | Array of additional screenshot filenames                          |
+| `platforms.*.store`   | Platform-specific store URLs                                      |
+
+### Pricing
+
+The `pricing` field controls the badge shown on the app card and the "Free Only" filter:
+
+| Value      | Meaning                                        | Badge shown        |
+|------------|------------------------------------------------|--------------------|
+| `free`     | No cost at all                                 | none               |
+| `freemium` | Free to download, has in-app purchases         | `In-App Purchases` |
+| `trial`    | Purchase required, but a free trial is offered | `Free Trial`       |
+| `paid`     | Purchase required                              | `Paid`             |
+
+The "Free Only" filter matches `free` and `freemium` apps, since both can be used without paying. `trial` and `paid` apps are hidden, because they must be bought to keep using them.
 
 ### Open Source vs Repository URL
 
@@ -86,11 +104,17 @@ The `isOpenSource` field controls whether the app displays an open source badge 
 - `android` - Google Play Store
 - `ios` - Apple App Store  
 - `macos` - macOS (optionally with Mac App Store link)
+- `tvos` - Apple TV (optionally with App Store link)
 - `windows` - Windows
 - `linux` - Linux
+- `freebsd` - FreeBSD
 - `web` - Web browser
 - `docker` - Docker container (optionally with Docker Hub link)
 - `other` - CLI tools, other platforms
+
+An App Store link opens the iPhone version of the app, unless it selects a platform. Add
+`?platform=mac` to the `macos` link and `?platform=tv` to the `tvos` link, for example
+`https://apps.apple.com/app/my-app/id123456789?platform=mac`.
 
 ### Example index.yaml
 
@@ -163,9 +187,12 @@ The validation checks:
 - YAML syntax and structure
 - Required fields are present
 - APIs are correctly specified
-- Image files exist
+- The folder name is kebab-case
+- Image files exist and are WebP, max 1200px, and under 500KB
+- App Store links for macOS and Apple TV select the right platform
 - URLs are valid and reachable
-- File sizes (warns if images > 500KB)
+- `index.yaml` does not name a known piracy tool, such as Lidarr, Aurral or Octo-Fiesta
+- Closed source apps have an App Store or Google Play listing that is at least 2 months old and has at least 10 ratings, or a Microsoft Store or Roku Channel Store listing that is at least 2 months old
 
 ## Updating an Existing App
 
@@ -174,6 +201,10 @@ To update an existing app entry:
 1. Find the app folder in `assets/apps/`
 2. Modify the `index.yaml` or replace images as needed
 3. Run validation and submit a pull request
+
+## Using the Navidrome name and logo
+
+If you want to use "Navidrome" in your app's name or show the Navidrome logo in your app, read the [name and logo guidelines](/brand/) first.
 
 ## Questions?
 

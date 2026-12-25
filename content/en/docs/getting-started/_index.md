@@ -126,6 +126,13 @@ Ensure the `user` directive matches the owner of your music folder:
 ```yaml
 user: 1000:1000  # Should match: ls -n /path/to/music
 ```
+
+The same user also needs **write** access to the data folder. If it does not have it, Navidrome cannot
+create its database and stops with `unable to open database file: no such file or directory`. Fix it with:
+```bash
+sudo chown -R $(id -u):$(id -g) /path/to/data  # must match the `user` directive
+```
+See [Docker permissions](/docs/installation/docker/#permissions) for details.
 {{% /tab %}}
 {{% tab header="Linux" %}}
 ```bash
@@ -211,6 +218,7 @@ Now that Navidrome is running, explore these features:
 - **[Externalized Authentication](/docs/usage/integration/authentication/):** Integrate with your homelab SSO or external auth system
 - **[Configuration Options](/docs/usage/configuration/options/):** Customize scanning, transcoding, and more
 - **[Client Apps](/apps/):** Connect mobile apps, desktop players, and more
+- **[Discover and Rediscover Your Music](/docs/usage/integration/discover-music/):** Get daily mixes, "more like this" queues, and recommendation playlists from community plugins
 
 ---
 

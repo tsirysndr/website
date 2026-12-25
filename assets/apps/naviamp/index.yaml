@@ -1,0 +1,29 @@
+name: Naviamp
+url: https://goosepod.com/naviamp/
+repoUrl: https://github.com/goosepod/naviamp
+isOpenSource: true
+pricing: free
+platforms:
+  android: true
+  ios:
+    store: https://testflight.apple.com/join/efbB6TFd
+  macos:
+    store: https://apps.apple.com/app/naviamp-music-player/id6821135881?platform=mac
+  windows:
+    store: https://apps.microsoft.com/detail/9PCFJ644LXLL
+  linux: true
+api: Navidrome
+description: "A cross-platform music player with offline downloads and playlists, gapless playback, crossfade, ReplayGain, synced lyrics, smart playlists, internet radio, Android Auto, and Naviamp Connect (beta) to link your devices with one code and continue playback on any of them, all in your chosen language. Available on macOS, Windows, Linux (including an official signed Flatpak), Android and Android TV, with an iOS beta through TestFlight."
+screenshots:
+  thumbnail: thumbnail.webp
+  gallery:
+    - library.webp
+    - album.webp
+    - compact.webp
+keywords:
+  - jellyfin
+  - replaygain
+  - crossfade
+  - android tv
+  - chromecast
+  - android auto

@@ -1,0 +1,27 @@
+name: MusicLab+
+url: https://musiclabplus.com
+platforms:
+  ios:
+    store: https://apps.apple.com/us/app/musiclab/id6818605523
+  tvos:
+    store: https://apps.apple.com/us/app/musiclab/id6818605523?platform=tv
+  android:
+    store: https://play.google.com/store/apps/details?id=com.labarchitect.musiclab_plus
+api: OpenSubsonic
+description: "A player for your own Navidrome or OpenSubsonic server on iPhone, iPad, Apple TV, Apple Watch and Android, with thousands of live radio stations. Daily Mixes and Song/Artist Radio built from your own library, synced lyrics (server or LRCLIB) that also follow live radio, CarPlay, Android Auto, Wear OS, Chromecast and offline downloads. Also plays Emby, WebDAV and files on the device."
+screenshots:
+  thumbnail: thumbnail.webp
+  gallery:
+    - screen1.webp
+    - screen2.webp
+    - screen3.webp
+    - screen4.webp
+    - screen5.webp
+pricing: freemium
+keywords:
+  - carplay
+  - android auto
+  - chromecast
+  - live radio
+  - daily mix
+  - lyrics

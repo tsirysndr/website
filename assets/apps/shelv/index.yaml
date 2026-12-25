@@ -8,11 +8,12 @@ platforms:
   tvos:
     store: https://apps.apple.com/us/app/shelv-player/id6762255865?platform=tv
 api: Subsonic
-description: "A native, album and artist focused client for Navidrome and Subsonic-compatible music servers, built with SwiftUI. Shelv tracks your listening history locally and automatically generates weekly, monthly, and yearly top-song playlists on your Navidrome server. With optional iCloud sync, your history and recap playlists stay consistent across iPhone, iPad, Mac and Apple TV. Recap playlists live as regular playlists on your Navidrome server - fully accessible from any Subsonic client."
+description: "Shelv is a native, open-source SwiftUI client for iPhone, iPad, Mac and Apple TV. Browse albums, artists, playlists, favorites, lyrics and radio in a clean Apple-style interface, with offline downloads and optional iCloud sync."
 screenshots:
   thumbnail: thumbnail.webp
   gallery:
     - ipad.webp
     - mac.webp
     - tv.webp
-repoUrl: https://github.com/gatzenga/Shelv
+repoUrl: https://codefloe.com/gatzenga/Shelv
+pricing: free

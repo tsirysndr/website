@@ -7,11 +7,11 @@ linkTitle = "Navidrome"
 {{< blocks/cover title="Welcome to Navidrome!" image_anchor="top" height="full" >}}
 
 <div class="mx-auto">
-	<a class="btn btn-lg btn-primary mr-3 mb-4" href="{{< relref "/docs" >}}">
-		Learn More <i class="fas fa-arrow-alt-circle-right ml-2"></i>
+	<a class="btn btn-lg btn-primary me-3 mb-4" href="{{< relref "/docs" >}}">
+		Learn More <i class="fas fa-arrow-alt-circle-right ms-2"></i>
 	</a>
-	<a class="btn btn-lg btn-secondary mr-3 mb-4" href="{{< relref "/docs/installation" >}}">
-		Download <i class="fas fa-cloud-download-alt ml-2 "></i>
+	<a class="btn btn-lg btn-secondary me-3 mb-4" href="{{< relref "/docs/installation" >}}">
+		Download <i class="fas fa-cloud-download-alt ms-2 "></i>
 	</a>
 	<p class="lead mt-5">Your Personal Streaming Service</p>
 </div>
@@ -56,8 +56,8 @@ Compatible with the de facto standard Music API, supporting all its clients and 
 New releases on a regular basis, adding features and bug fixes
 {{% /blocks/feature %}}
 
-{{% blocks/feature icon="fab fa-github" title="Contributions welcome!" url="https://github.com/navidrome/navidrome" %}}
-We do a [Pull Request](https://github.com/navidrome/navidrome/pulls) contributions workflow on **GitHub**. New users are always welcome!
+{{% blocks/feature icon="fab fa-github" title="Open source!" url="https://github.com/navidrome/navidrome" %}}
+Developed in the open on **GitHub**. Want to help? Share your idea first, then read the [Contribution Guide](https://github.com/navidrome/navidrome/blob/master/CONTRIBUTING.md)
 {{% /blocks/feature %}}
 
 {{% blocks/feature icon="fas fa-comments" title="Join the conversation!" url="/community" %}}

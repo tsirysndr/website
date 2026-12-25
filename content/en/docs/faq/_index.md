@@ -107,13 +107,13 @@ This approach maintains Navidrome's security model while providing flexible uplo
 To achieve maximum compatibility with a great number of platforms, Navidrome follows the [Twelve Factor App](https://12factor.net/) methodology
 as much as possible. Specifically in the case of [logs](https://12factor.net/logs), Navidrome does not try to do any storage or routing of
 any log files, it only outputs all information to `stdout`, making it easy for the proper logging tools in each platform to handle them.
-Some examples bellow:
+Some examples below:
 
-- **Linux**: if you installed Navidrome using the Systemd unit (as explained in the [install instructions](/docs/installation/ubuntu-linux/#create-a-systemd-unit)), you can see the logs using the [journalctl](https://manpages.debian.org/stretch/systemd/journalctl.1.en.html) tool: `journalctl -u navidrome.service`.
+- **Linux**: if you installed Navidrome using the Systemd unit (as explained in the [install instructions](/docs/installation/linux/#create-a-systemd-unit)), you can see the logs using the [journalctl](https://manpages.debian.org/stretch/systemd/journalctl.1.en.html) tool: `journalctl -u navidrome.service`.
 
 - **Docker**: you can use `docker logs` or `docker-compose logs` to retrieve/follow the logs.
 
-- **FreeBSD** by default logs are writen to `/var/log/debug.log`
+- **FreeBSD** by default logs are written to `/var/log/debug.log`
 
 - **Windows**: depending on what you used to install Navidrome as a service, the logs will be in different locations by default:
   - if you used the **MSI installer**, logs are written to `C:\ProgramData\Navidrome\navidrome.log` by default (configurable via the `DataFolder` setting).
@@ -140,9 +140,9 @@ Check Picard's configuration to make sure it preserves all your existing tag dat
 
 **Prevention**: When tagging new AAC/M4A files, using MusicBrainz Picard consistently should avoid this issue. If you prefer other tag editors, test a few files to ensure multi-valued tags display correctly in Navidrome before batch-processing your entire library.
 
-{{< alert color="info" title="Note" >}}
+{{% alert color="info" title="Note" %}}
 This issue is specific to AAC/M4A files. Other formats like FLAC, MP3, and Ogg Vorbis handle multi-valued tags differently and are not affected by this problem.
-{{< /alert >}}
+{{% /alert %}}
 
 ---
 
@@ -150,10 +150,53 @@ This issue is specific to AAC/M4A files. Other formats like FLAC, MP3, and Ogg V
 
 Yes, there are several options for running Navidrome in the cloud:
 
-**Managed Hosting**: [PikaPods](/docs/installation/managed/#pikapods) and [DANIAN](/docs/installation/managed/#danian) offer officially supported, cloud-hosted solutions that support the project through revenue sharing.
+**Managed Hosting**: [PikaPods](/docs/installation/managed/#pikapods), [Zenith Hosting](/docs/installation/managed/#zenith-hosting) and [ElfHosted](/docs/installation/managed/#elfhosted) offer officially supported, cloud-hosted solutions that support Navidrome through revenue-sharing.
 
 **Self-Managed Cloud**: You can also deploy Navidrome on various cloud platforms like AWS, Google Cloud, DigitalOcean, or Linode using their VPS offerings. This gives you full control but requires managing the server yourself.
 
 **Docker-based Platforms**: Many cloud platforms support Docker deployments, making it easy to run Navidrome using the official Docker image.
 
 Check our [installation documentation](/docs/installation/) for specific guides on different deployment methods.
+
+---
+
+## ▶︎ Why can't I add, remove or reorder tracks in a playlist imported from an M3U file?
+
+In recent versions of Navidrome, a regular playlist imported from an `.m3u` file is read-only while its
+**Auto-import** option is enabled. The M3U file owns the track list. Each library scan reads the file again and
+replaces the playlist's tracks with the tracks in the file, so any change you made in Navidrome would be lost at
+the next scan. To prevent that, Navidrome refuses track changes to these playlists, in the web UI and in client
+apps. You can still rename the playlist, change its comment, and make it public or private.
+
+Pick one of these two ways to change the tracks:
+
+- **Edit the source M3U file.** Keep Auto-import enabled and change the `.m3u` file with a text editor or the
+  tool that created it. Navidrome loads the new track list at the next library scan.
+- **Disable Auto-import for that playlist.** In the Playlists list, turn off the **Auto-import** toggle for the
+  playlist. You can then add, remove and reorder its tracks in Navidrome or in any client. Navidrome stops reading
+  the M3U file for this playlist, and it never writes your changes back to the file. If you enable Auto-import
+  again later, the next scan replaces the playlist's tracks with the contents of the file.
+
+The [`AutoImportPlaylists`](/docs/usage/configuration/options/) configuration option is a different setting. It
+controls whether scans import playlist files at all. Setting it to `false` does not make playlists that were
+already imported editable. Use the per-playlist **Auto-import** toggle for that.
+
+---
+
+## ▶︎ Some albums or artists have no artwork. How do I find out why?
+
+Recent versions of Navidrome include the [`navidrome artwork`](/docs/usage/admin/cli/artwork/) commands, which
+show where Navidrome looked for an item's image and why it found none. Follow the steps in the
+[Artwork resolution troubleshooting guide](/docs/usage/library/artwork/#troubleshooting). It also lists what to
+include if you ask for help.
+
+---
+
+## ▶︎ Can Navidrome make playlists like "Discover Weekly" or "Daily Mix"?
+
+Yes, with community plugins. Some build mixes from your own listening, such as old favourites you
+have not played in months. Others find songs that sound like a song you pick, or import recommendation playlists
+from [ListenBrainz](https://listenbrainz.org/). All of them use only the music in your library. See
+[Discover and Rediscover Your Music](/docs/usage/integration/discover-music/) to pick one.
+
+You can also write your own rules with [Smart Playlists](/docs/usage/features/smart-playlists/), with no plugin.

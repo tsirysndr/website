@@ -9,20 +9,31 @@ aliases:
   - /docs/usage/smartplaylists/
 ---
 
-Smart Playlists in Navidrome offer a dynamic way to organize and enjoy your music collection. They are created using
-JSON objects stored in files with a `.nsp` extension. These playlists are automatically updated based on specified
-criteria, providing a personalized and evolving music experience.
+Smart Playlists in Navidrome offer a dynamic way to organize and enjoy your music collection. Each one is defined by
+a set of rules, written as a JSON object. Navidrome picks the tracks that match the rules, and updates the list as
+your library and listening history change.
 
-{{< alert color="warning" title="Beta Feature" >}}
+A Smart Playlist can come from two places:
+
+- **An imported `.nsp` file.** You write the rules in a file with a `.nsp` extension, and the library scan imports
+  it. The file is the source of the rules. See [Importing Smart Playlists](#importing-smart-playlists).
+- **A client app, such as Feishin.** The client sends the rules to Navidrome through its API, and Navidrome stores
+  them in its database. Navidrome does not create a `.nsp` file for these playlists. See
+  [Creating Smart Playlists using the UI](#creating-smart-playlists-using-the-ui).
+
+Both kinds use the same rules, [fields](#fields) and [operators](#operators). Where they differ is how you edit
+them. See [Editing Smart Playlists](#editing-smart-playlists).
+
+{{% alert color="warning" title="Beta Feature" %}}
 Smart Playlists are currently in beta and may have some limitations. Please report any issues or suggestions in the
 [Navidrome GitHub discussions](https://github.com/navidrome/navidrome/discussions).
-{{</alert>}}
+{{%/alert%}}
 
 ## Creating Smart Playlists
 
 To create a Smart Playlist, you need to define a JSON object with specific [fields](#fields)
-and [operators](#operators) that describe the criteria for selecting tracks. The JSON object is stored in a `.nsp` file
-Here are some examples to get you started:
+and [operators](#operators) that describe the criteria for selecting tracks. To import it, save the JSON object in a
+`.nsp` file. Here are some examples to get you started:
 
 ### Example 1: Recently Played Tracks
 
@@ -118,24 +129,64 @@ This playlist includes 10% of all loved tracks, selected randomly. Use `limitPer
 }
 ```
 
+### Example 8: Recently Added Albums, in Album Order
+
+Sorting by the track-level `dateadded` scatters an album's tracks, because each track has its own timestamp. Sorting by `albumdateadded` keeps the album together and puts the most recently added albums first, while `discnumber` and `tracknumber` order the tracks within each album.
+
+```json
+{
+  "name": "Recently Added Albums",
+  "all": [{ "inTheLast": { "albumdateadded": 30 } }],
+  "sort": "-albumdateadded,album,discnumber,tracknumber"
+}
+```
+
+{{% alert title="Why the extra `album` sort field?" color="info" %}}
+An album's "date added" is the oldest file creation date among its tracks. If you copied or restored many albums at once, they can end up with the *exact* same timestamp — and when albums tie, the following sort fields (`discnumber`, `tracknumber`) apply across all of them, interleaving their tracks. Adding `album` breaks the tie so each album stays together.
+{{% /alert %}}
+
+### Example 9: Daily Mix (stable for a day)
+
+This playlist picks 20 random tracks played in the last 30 days, and keeps the same track list for a full day
+before re-evaluating. Without `refreshDelay`, a playlist like this would change after every song you play,
+which breaks offline caches. See [Refreshing Playlists](#refreshing-playlists) for details.
+
+```json
+{
+  "name": "Daily Mix",
+  "all": [{ "inTheLast": { "lastPlayed": 30 } }],
+  "sort": "random",
+  "limit": 20,
+  "refreshDelay": "1d"
+}
+```
+
+For playlists that bring back forgotten favourites, and for community plugins that build mixes for you, see
+[Discover and Rediscover Your Music](/docs/usage/integration/discover-music/).
+
 ## Creating Smart Playlists using the UI
 
-Currently Smart Playlists can only be created by manually editing `.nsp` files. We plan to add a UI for creating and
-editing Smart Playlists in future releases.
+Navidrome's web UI does not have a rule editor yet. We plan to add one in a future release.
 
-In the meantime, if you want a graphical way to create playlists, you can use
-[Feishin](https://github.com/jeffvli/feishin/), a desktop/web client for Navidrome, that supports creating
-Smart Playlists:
+If you want a graphical way to create Smart Playlists, you can use [Feishin](https://github.com/jeffvli/feishin/), a
+desktop/web client for Navidrome that has a rule editor:
 
 {{< imgproc feishin_nsp_editor Fit "2000x2000" />}}
 
-Smart Playlists created/edited in Feishin will be available in Navidrome UI as soon as they are saved.
+Feishin sends the rules to Navidrome through its API. Navidrome stores them in its database, and the playlist is
+available in the Navidrome UI and in other clients as soon as you save it. No `.nsp` file is created, and no library
+scan is needed. The user who creates the playlist owns it.
 
 ## Importing Smart Playlists
 
 Smart Playlists are imported the same way as regular (`.m3u`) playlists, during the library scan. Place your `.nsp`
 files in any folder in your library or the path specified by the `PlaylistsPath` configuration. Navidrome will
-automatically detect and import these playlists.
+automatically detect and import these playlists. The [`AutoImportPlaylists`](/docs/usage/configuration/options/)
+configuration option must be `true`, which is the default.
+
+An imported Smart Playlist has its **Auto-import** option enabled. While it is enabled, the library scan imports the
+`.nsp` file again after you change it. If you turn off **Auto-import** for the playlist in the Playlists list, scans
+ignore changes to its file.
 
 ## Managing Smart Playlists
 
@@ -146,29 +197,73 @@ automatically detect and import these playlists.
   playlist's owner: owners can reference their own playlists (public or private), any user can reference public
   playlists, and admins can reference any playlist. See [Referencing Other Playlists](#referencing-other-playlists)
   for details.
-- Ownership: By default, Smart Playlists are owned by the first admin user. You can change the ownership in the
-  Playlists view to allow other users to manage them.
+- Ownership: Smart Playlists imported from `.nsp` files are owned by the first admin user. Smart Playlists created in
+  a client are owned by the user who created them. An admin can change the ownership in the Playlists view to allow
+  other users to manage them.
 
 ### User-Specific Playlists
 
 Smart Playlists based on user interactions (e.g., play count, loved tracks) are automatically updated based on
 the owner's interactions. If you want personalized playlists for each user, create separate `.nsp` files for each user
-and assign ownership accordingly.
+and assign ownership accordingly, or let each user create their own Smart Playlists in a client.
 
 ### Refreshing Playlists
 
-Smart Playlists are refreshed automatically when they are accessed by the UI or any Subsonic client. This ensures
-that the playlist is up-to-date when you view it. To avoid unnecessary load, there is a minimum delay between refreshes.
+The track list of a Smart Playlist is not fixed. Navidrome evaluates the rules again, and refreshes the
+track list, when the UI or any Subsonic client accesses the playlist. This ensures that the playlist is up-to-date
+when you view it. To avoid unnecessary load, there is a minimum delay between refreshes.
 This delay can be adjusted by setting the
 [`SmartPlaylistRefreshDelay`](/docs/usage/configuration/options/#:~:text=SmartPlaylistRefreshDelay) configuration option.
 By default, this is set to `5s`, meaning that Smart Playlists refreshes are spaced at least 5 seconds apart.
 You can adjust this value in the configuration file.
 
+#### Per-Playlist Refresh Delay
+
+You can override the global delay for an individual playlist by adding a `refreshDelay` to its `.nsp` file. The
+playlist then keeps the same track list until that much time has passed since it was last evaluated. This is useful
+for "daily mix" style playlists whose rules would otherwise reshuffle the tracks on every access, and it keeps the
+track list stable for clients that cache playlists for offline playback.
+
+```json
+{
+  "name": "Weekly Discoveries",
+  "all": [{ "notInTheLast": { "lastPlayed": 90 } }],
+  "sort": "random",
+  "limit": 50,
+  "refreshDelay": "1w"
+}
+```
+
+The value is a duration string. Besides the standard units (`h`, `m`, `s`), `d` (days) and `w` (weeks) are also
+supported, so values like `"12h"`, `"1d"`, `"1w"` or `"1d12h"` all work. The delay is a rolling window measured
+from the last evaluation, not aligned to calendar days. When `refreshDelay` is not set, the global
+`SmartPlaylistRefreshDelay` applies.
+
+Editing the playlist's rules always takes effect on the next access, even if the refresh delay has not elapsed yet.
+For a playlist created in a client, that is the next access after you save the rules. For an imported playlist, it
+is the next access after the library scan imports the changed `.nsp` file.
+
+<a id="editing-playlists"></a>
+
+## Editing Smart Playlists
+
+Where you edit the rules depends on where the playlist came from:
+
+- **Imported from a `.nsp` file:** edit the file. Keep **Auto-import** enabled for the playlist, and the library
+  scan imports the new rules. A client can also change the rules of an imported playlist, but while Auto-import is
+  enabled, a later scan can import the file again and replace those changes. Navidrome never writes rule changes
+  back to the `.nsp` file.
+- **Created in a client, such as [Feishin](https://github.com/jeffvli/feishin/):** edit it in the client. The rules
+  live only in Navidrome's database, so there is no file to edit, and the change applies as soon as you save it.
+
+In both cases the list of tracks is read-only. Navidrome builds it from the rules, so you cannot add, remove or
+reorder tracks by hand. Change the rules instead.
+
 ## Troubleshooting Common Issues
 
 ### Playlist Not Showing Up
 
-If a Smart Playlist is not showing up in the Navidrome UI, check the following:
+If a Smart Playlist imported from a `.nsp` file is not showing up in the Navidrome UI, check the following:
 
 - Check the logs for any errors during the library scan.
 - Ensure the `.nsp` file is in the correct folder and has the correct permissions.
@@ -210,12 +305,6 @@ The global `order` field can still be used and will reverse the direction of all
 
 If you encounter issues deleting users with shared Smart Playlists, check if the playlists are used by other users.
 See [this issue](https://github.com/navidrome/navidrome/issues/3180) for details.
-
-### Editing Playlists
-
-To change the rules of a Smart Playlist, you need to edit the `.nsp` file directly
-(or use [Feishin](https://github.com/jeffvli/feishin/)). Changes are automatically detected during the next library scan.
-The list of tracks in a Smart Playlist is read-only and cannot be edited directly.
 
 ## Additional Resources
 
@@ -277,6 +366,11 @@ Here's a table of fields you can use in your Smart Playlists:
 | `albumlastplayed`      | Album last play date                     |
 | `albumdateloved`       | Date album was starred                   |
 | `albumdaterated`       | Date album was rated                     |
+| `albumdateadded`       | Date album was added to library          |
+| `albumdatemodified`    | Date album was last updated              |
+| `albumduration`        | Album total duration (seconds)           |
+| `albumsongcount`       | Number of tracks in the album            |
+| `albumsize`            | Album total size (bytes)                 |
 | `artistrating`         | Artist rating                            |
 | `artistloved`          | Whether artist is starred                |
 | `artistplaycount`      | Artist total play count                  |
@@ -298,9 +392,9 @@ Here's a table of fields you can use in your Smart Playlists:
 - Boolean fields: `hascoverart`, `compilation`, `missing`, `loved`, `albumloved`, `artistloved`.
 - `filepath` is relative to your music library folder. Ensure your paths are correctly specified without the `/music`
   prefix (or whatever value you set in `MusicFolder`).
-- Numeric fields like `library_id`, `year`, `tracknumber`, `discnumber`, `size`, `duration`, `bitrate`, `bitdepth`, `samplerate`, `bpm`, `channels`, `playcount`, `rating`, `averagerating`, and the ReplayGain fields (`rgtrackgain`, `rgtrackpeak`, `rgalbumgain`, `rgalbumpeak`) support numeric comparisons (`gt`, `lt`, `inTheRange`, etc.).
+- Numeric fields like `library_id`, `year`, `tracknumber`, `discnumber`, `size`, `duration`, `bitrate`, `bitdepth`, `samplerate`, `bpm`, `channels`, `playcount`, `rating`, `averagerating`, `albumduration`, `albumsongcount`, `albumsize`, and the ReplayGain fields (`rgtrackgain`, `rgtrackpeak`, `rgalbumgain`, `rgalbumpeak`) support numeric comparisons (`gt`, `lt`, `inTheRange`, etc.).
 - **Multi-Library**: Smart Playlists can include songs from multiple libraries if the user has access to them. Use the `library_id` field to filter songs from specific libraries.
-- **Album & Artist Fields**: Fields prefixed with `album` or `artist` (e.g., `albumrating`, `artistplaycount`) filter tracks based on their parent album or artist properties. This lets you create playlists like "tracks from highly-rated albums" or "tracks from frequently-played artists".
+- **Album & Artist Fields**: Fields prefixed with `album` or `artist` (e.g., `albumrating`, `artistplaycount`) filter tracks based on their parent album or artist properties. This lets you create playlists like "tracks from highly-rated albums" or "tracks from frequently-played artists". `albumdateadded`, `albumdatemodified`, `albumduration`, `albumsongcount` and `albumsize` describe the album itself rather than your listening history, so they are the same for every track on an album — which is what makes them useful as a sort key (see [Example 8](#example-8-recently-added-albums-in-album-order)).
 
 ##### Special Fields
 
@@ -345,17 +439,26 @@ Here's a table of operators you can use in your Smart Playlists:
 | `notInTheLast`  | Not in the last          | Number of days                    |
 | `inPlaylist`    | In playlist              | Playlist condition (see below)    |
 | `notInPlaylist` | Not in playlist          | Playlist condition (see below)    |
-| `isMissing`     | Tag/role is absent       | Boolean (see below)               |
-| `isPresent`     | Tag/role is present      | Boolean (see below)               |
+| `isMissing`     | Field is absent or empty | Boolean (see below)               |
+| `isPresent`     | Field has a value        | Boolean (see below)               |
 
 The nature of the field determines the argument type. For example, `year` and `tracknumber` require a number,
 while `title` and `album` require a string.
 
 ### Checking for Missing or Present Tags
 
-The `isMissing` and `isPresent` operators let you match tracks based on whether a tag or role has any value at all,
-regardless of what that value is. They are only supported for **tag fields** (such as `genre`, `mood`, or any
-[custom tag](/docs/usage/configuration/custom-tags)) and **role fields** (such as `composer` or `conductor`).
+The `isMissing` and `isPresent` operators let you match tracks based on whether a field has any value at all,
+regardless of what that value is. They are supported for:
+
+- **Tag fields**, such as `genre`, `mood`, or any [custom tag](/docs/usage/configuration/custom-tags)
+- **Role fields**, such as `composer` or `conductor`
+- **Numeric fields** where Navidrome stores no value when the tag is absent: the ReplayGain fields
+  (`rgtrackgain`, `rgtrackpeak`, `rgalbumgain`, `rgalbumpeak`), `bpm`, and `bitdepth` (a missing bit depth
+  also matches lossy formats such as MP3, which have no bit depth)
+- **Text fields**, where an empty value also counts as missing: `album`, `comment`, `lyrics`, `catalognumber`,
+  `discsubtitle`, `albumcomment`, `explicitstatus`, `sorttitle`, `sortalbum`, `sortartist`, `sortalbumartist`,
+  and the [MusicBrainz ID fields](#musicbrainz-fields) (`mbz_album_id`, `mbz_album_artist_id`, `mbz_artist_id`,
+  `mbz_recording_id`, `mbz_release_track_id`, `mbz_release_group_id`)
 
 Each takes a single field mapped to a boolean. The boolean inverts the check, so `isMissing` and `isPresent` are
 mirror images of each other:
@@ -394,21 +497,25 @@ Here's a complete example of a Smart Playlist that includes all tracks from anot
 ```
 
 Alternatively, the `inPlaylist` and `notInPlaylist` operators can take a `path` argument, which can either be 
-absolute or relative to your playlist. This allows your smart playlists to be tranferrable between servers.
+absolute or relative to your playlist. This allows your smart playlists to be transferable between servers.
 
 ```json
-{ "inPlaylist": { "id": "../other_playlist.nsp" } }
+{ "inPlaylist": { "path": "../other_playlist.nsp" } }
 ```
 
-Here's an example of building a smart playlist out of multiple more focused playlists:
+Here's an example of building a smart playlist out of multiple more focused playlists. Keep all the rules under a
+single top-level group (`all` or `any`) and nest a group when you need to mix the two logics: a top-level `any` and
+`all` cannot be combined at the same level.
 
-```
+```json
 {
   "name": "Overplayed Favorites",
   "comment": "Most Played Favorites Played Within Last 4yr",
   "public": true,
-  "any": [{ "inPlaylist": { "path": "most-played-favorites.nsp" } }],
-  "all": [{ "notInPlaylist": { "path": "favorites-not-played-in-4-yrs.nsp" } }],
+  "all": [
+    { "inPlaylist": { "path": "most-played-favorites.nsp" } },
+    { "notInPlaylist": { "path": "favorites-not-played-in-4-yrs.nsp" } }
+  ],
   "sort": "playCount, lastPlayed"
 }
 ```

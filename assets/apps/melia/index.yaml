@@ -4,7 +4,7 @@ url: https://apps.apple.com/us/app/melia/id6760968937
 
 platforms:
   tvos:
-    store: https://apps.apple.com/us/app/melia/id6760968937
+    store: https://apps.apple.com/us/app/melia/id6760968937?platform=tv
 
 api: Subsonic
 
@@ -15,3 +15,5 @@ screenshots:
     - screen03.webp
     - screen04.webp
     - screen05.webp
+
+pricing: paid
